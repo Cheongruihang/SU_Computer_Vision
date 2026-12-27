@@ -1,20 +1,5 @@
 # WasteVision — RealWaste + TACO + TU Wien
 
-Full revision of the previous WasteVision project, with **no Roboflow downloads and no manually collected/labelled contamination dataset**. Python 3.10 or 3.11 recommended. Training defaults to 12 epochs.
-
-## What changed?
-
-The unavailable Multiple Waste dataset was replaced by the **TU Wien Image Dataset of Domestic Organic Waste and Non-Organic Contaminants for Classification and Segmentation**. The author's official labels are used directly:
-- `images/organic/`: 119 images of pure organic waste (class 0).
-- `images/non-organic/`: 324 images with non-organic contaminants mixed into organic waste (class 1).
-- `images/background/`: 7 background-only photos, excluded from the binary classifier.
-- `masks/`: supplied masks are not used by this binary classification implementation.
-
-**Important change in scope:** This model detects whether a complete organic waste scene appears to contain non-organic items. It does NOT classify whether an individual plastic bottle, cardboard box, metal can or glass bottle is dirty, greasy, or covered with food waste. It does not localize contaminants or predict their specific material identity. YOLO and the material classifier provide separate per-object predictions. The contamination prediction is at the scene level, not attached to object boxes. PackWISE and RealWaste lack dedicated binary surface-contamination labels, so automatically treating them as clean or dirty would be invalid. No generated labels or pseudo-labels are used here.
-
-The full system has two branches:
-1. TACO → one-class YOLOv8n detects waste anywhere in the image → RealWaste + mapped TACO crops → MobileNetV2 predicts one of nine material categories (GrabCut optional; CNN baseline also available).
-2. TU Wien → separate MobileNetV2 binary classifier processes the entire unsegmented organic waste scene.
 
 ## Step 1 — Download datasets from their original sources
 
@@ -179,16 +164,3 @@ python wastevision_tuw.py eval-contamination
 
 YOLO precision/recall/mAP and material classification metrics use held-out TACO/RealWaste data. TU Wien scene contamination uses its own held-out subset. TACO pipeline metrics do not measure contamination and cannot be presented as end-to-end contamination accuracy. For an actual webcam demo, use example clean and mixed organic bin scenes and note the domain difference.
 
-## Jupyter Notebook
-
-Open the notebook using `python -m jupyter notebook` from the project folder. Run implementation cells, configure the root paths, then enable and run only the desired workflow blocks. Set the appropriate Boolean flag to True in each step.
-
-## Validation and limitations
-
-This revision was syntax-checked; nine synthetic data preparation and logic unit tests passed. Run `python -m unittest test_wastevision -v` to reproduce them. The official multi-GB dataset archive was not downloaded or exercised; full PyTorch/YOLO training, true dataset metrics and webcam inference were not tested in the creation environment. No dataset or model weight is bundled. The project uses official label semantics without manually labelling images.
-
-## Dataset references
-
-1. Single, S., Iranmanesh, S., and Raad, R. (2023). RealWaste. UCI ML Repository. https://doi.org/10.24432/C5SS4G
-2. Proença, P. F. and Simões, P. (2020). TACO: Trash Annotations in Context for Litter Detection. https://github.com/pedropro/TACO
-3. Wolling, F. and Pal, G. (2024). Image Dataset of Domestic Organic Waste and Non-Organic Contaminants for Classification and Segmentation. TU Wien Research Data. https://doi.org/10.48436/27k90-dvw73
